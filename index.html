@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão de Currículos</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-users"></i> Sistema de Gestão de Currículos</h1>
+                <nav class="nav-tabs">
+                    <button class="nav-tab active" data-tab="candidates">
+                        <i class="fas fa-user-friends"></i> Candidatos
+                    </button>
+                    <button class="nav-tab" data-tab="jobs">
+                        <i class="fas fa-briefcase"></i> Vagas
+                    </button>
+                    <button class="nav-tab" data-tab="funnel">
+                        <i class="fas fa-filter"></i> Funil de Seleção
+                    </button>
+                    <button class="nav-tab" data-tab="reports">
+                        <i class="fas fa-chart-bar"></i> Relatórios
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Candidates Tab -->
+            <div id="candidates" class="tab-content active">
+                <div class="section-header">
+                    <h2>Gestão de Candidatos</h2>
+                    <button class="btn btn-primary" onclick="openCandidateModal()">
+                        <i class="fas fa-plus"></i> Novo Candidato
+                    </button>
+                </div>
+                
+                <div class="search-bar">
+                    <input type="text" id="candidateSearch" placeholder="Pesquisar candidatos..." onkeyup="searchCandidates()">
+                    <i class="fas fa-search"></i>
+                </div>
+
+                <div class="table-container">
+                    <table id="candidatesTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Foto</th>
+                                <th>Nome</th>
+                                <th>CPF</th>
+                                <th>Telefone</th>
+                                <th>Email</th>
+                                <th>Idade</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="candidatesTableBody">
+                            <!-- Dados serão carregados dinamicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Jobs Tab -->
+            <div id="jobs" class="tab-content">
+                <div class="section-header">
+                    <h2>Gestão de Vagas</h2>
+                    <button class="btn btn-primary" onclick="openJobModal()">
+                        <i class="fas fa-plus"></i> Nova Vaga
+                    </button>
+                </div>
+                
+                <div class="search-bar">
+                    <input type="text" id="jobSearch" placeholder="Pesquisar vagas..." onkeyup="searchJobs()">
+                    <i class="fas fa-search"></i>
+                </div>
+
+                <div class="table-container">
+                    <table id="jobsTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Título</th>
+                                <th>Status</th>
+                                <th>Data Abertura</th>
+                                <th>Local</th>
+                                <th>Salário</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="jobsTableBody">
+                            <!-- Dados serão carregados dinamicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Funnel Tab -->
+            <div id="funnel" class="tab-content">
+                <div class="section-header">
+                    <h2>Funil de Seleção</h2>
+                    <select id="funnelJobFilter" onchange="loadFunnelData()">
+                        <option value="">Todas as Vagas</option>
+                    </select>
+                </div>
+
+                <div class="funnel-container">
+                    <div class="funnel-stage" data-stage="Inscrito">
+                        <h3>Inscritos</h3>
+                        <div class="stage-count">0</div>
+                        <div class="stage-candidates"></div>
+                    </div>
+                    <div class="funnel-stage" data-stage="Triagem">
+                        <h3>Triagem</h3>
+                        <div class="stage-count">0</div>
+                        <div class="stage-candidates"></div>
+                    </div>
+                    <div class="funnel-stage" data-stage="Entrevista 1">
+                        <h3>Entrevista 1</h3>
+                        <div class="stage-count">0</div>
+                        <div class="stage-candidates"></div>
+                    </div>
+                    <div class="funnel-stage" data-stage="Entrevista 2">
+                        <h3>Entrevista 2</h3>
+                        <div class="stage-count">0</div>
+                        <div class="stage-candidates"></div>
+                    </div>
+                    <div class="funnel-stage" data-stage="Oferta">
+                        <h3>Oferta</h3>
+                        <div class="stage-count">0</div>
+                        <div class="stage-candidates"></div>
+                    </div>
+                    <div class="funnel-stage" data-stage="Contratado">
+                        <h3>Contratados</h3>
+                        <div class="stage-count">0</div>
+                        <div class="stage-candidates"></div>
+                    </div>
+                    <div class="funnel-stage" data-stage="Rejeitado">
+                        <h3>Rejeitados</h3>
+                        <div class="stage-count">0</div>
+                        <div class="stage-candidates"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="reports" class="tab-content">
+                <div class="section-header">
+                    <h2>Relatórios</h2>
+                </div>
+
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h3>Candidatos por Vaga</h3>
+                        <canvas id="candidatesPerJobChart"></canvas>
+                    </div>
+                    <div class="report-card">
+                        <h3>Status dos Candidatos</h3>
+                        <canvas id="candidateStatusChart"></canvas>
+                    </div>
+                    <div class="report-card">
+                        <h3>Funil de Conversão</h3>
+                        <canvas id="funnelConversionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Candidate Modal -->
+    <div id="candidateModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="candidateModalTitle">Novo Candidato</h3>
+                <span class="close" onclick="closeCandidateModal()">&times;</span>
+            </div>
+            <form id="candidateForm" enctype="multipart/form-data">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="candidateName">Nome Completo *</label>
+                        <input type="text" id="candidateName" name="nome" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="candidateCPF">CPF *</label>
+                        <input type="text" id="candidateCPF" name="cpf" required placeholder="000.000.000-00">
+                    </div>
+                    <div class="form-group">
+                        <label for="candidatePhone">Telefone *</label>
+                        <input type="text" id="candidatePhone" name="telefone" required placeholder="+55 (11) 99999-9999">
+                    </div>
+                    <div class="form-group">
+                        <label for="candidateEmail">Email *</label>
+                        <input type="email" id="candidateEmail" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="candidateBirthDate">Data de Nascimento *</label>
+                        <input type="date" id="candidateBirthDate" name="data_nascimento" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="candidateGender">Sexo *</label>
+                        <select id="candidateGender" name="sexo" required>
+                            <option value="">Selecione</option>
+                            <option value="M">Masculino</option>
+                            <option value="F">Feminino</option>
+                            <option value="O">Outro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="candidateLocation">Local</label>
+                        <input type="text" id="candidateLocation" name="local">
+                    </div>
+                    <div class="form-group">
+                        <label for="candidateJob">Vaga Selecionada</label>
+                        <select id="candidateJob" name="id_vaga_selecionada">
+                            <option value="">Selecione uma vaga</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="candidateStatus">Status</label>
+                        <select id="candidateStatus" name="status_candidato">
+                            <option value="Em Análise">Em Análise</option>
+                            <option value="Apto">Apto</option>
+                            <option value="Inapto">Inapto</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="candidatePhoto">Foto</label>
+                        <input type="file" id="candidatePhoto" name="foto" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label for="candidateCV">Currículo</label>
+                        <input type="file" id="candidateCV" name="curriculo" accept=".pdf,.doc,.docx">
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <label>
+                            <input type="checkbox" id="neverHire" name="nunca_contratar">
+                            Nunca Contratar
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="candidateObservations">Observações</label>
+                    <textarea id="candidateObservations" name="observacoes" rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeCandidateModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Job Modal -->
+    <div id="jobModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="jobModalTitle">Nova Vaga</h3>
+                <span class="close" onclick="closeJobModal()">&times;</span>
+            </div>
+            <form id="jobForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="jobTitle">Título da Vaga *</label>
+                        <input type="text" id="jobTitle" name="titulo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="jobStatus">Status</label>
+                        <select id="jobStatus" name="status_vaga">
+                            <option value="Aberta">Aberta</option>
+                            <option value="Fechada">Fechada</option>
+                            <option value="Em Pausa">Em Pausa</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="jobOpenDate">Data de Abertura *</label>
+                        <input type="date" id="jobOpenDate" name="data_abertura" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="jobCloseDate">Data de Fechamento</label>
+                        <input type="date" id="jobCloseDate" name="data_fechamento">
+                    </div>
+                    <div class="form-group">
+                        <label for="jobLocation">Local da Vaga</label>
+                        <input type="text" id="jobLocation" name="local_vaga">
+                    </div>
+                    <div class="form-group">
+                        <label for="jobSalary">Salário</label>
+                        <input type="number" id="jobSalary" name="salario" step="0.01" placeholder="0.00">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="jobDescription">Descrição</label>
+                    <textarea id="jobDescription" name="descricao" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="jobRequirements">Requisitos</label>
+                    <textarea id="jobRequirements" name="requisitos" rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeJobModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/advanced-features.js"></script>
+    <script src="js/reports.js"></script>
+</body>
+</html>
